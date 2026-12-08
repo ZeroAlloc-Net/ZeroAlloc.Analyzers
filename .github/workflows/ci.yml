@@ -45,14 +45,12 @@ jobs:
           global-json-file: global.json
           dotnet-version: 11.0.x
 
-      - name: Restore tools
-        run: dotnet tool restore
-
       - name: Calculate version
-        id: gitversion
+        id: ver
         run: |
-          version=$(dotnet dotnet-gitversion /output json /showvariable SemVer)
-          echo "semver=$version" >> $GITHUB_OUTPUT
+          base=$(jq -r '."."' .release-please-manifest.json)
+          version="${base}-ci.${GITHUB_RUN_NUMBER}"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
           echo "Calculated version: $version"
 
       - name: Restore
@@ -62,7 +60,7 @@ jobs:
         # The version goes to the build, not only to pack: pack runs --no-build, so the
         # assemblies it packs carry whatever version this step stamped. Without it the
         # CI package claimed the SDK default 1.0.0. See ZeroAlloc-Net/.github#36.
-        run: dotnet build --no-restore -c Release -p:Version=${{ steps.gitversion.outputs.semver }}
+        run: dotnet build --no-restore -c Release -p:Version=${{ steps.ver.outputs.version }}
 
       # --collect "XPlat Code Coverage" makes vstest load coverlet's in-proc collector,
       # which writes every module's hits when the test session ends. With the runsettings
@@ -95,7 +93,7 @@ jobs:
           fail_ci_if_error: false
 
       - name: Pack
-        run: dotnet pack src/ZeroAlloc.Analyzers.Package/ZeroAlloc.Analyzers.Package.csproj -c Release --no-build -p:Version=${{ steps.gitversion.outputs.semver }}
+        run: dotnet pack src/ZeroAlloc.Analyzers.Package/ZeroAlloc.Analyzers.Package.csproj -c Release --no-build -p:Version=${{ steps.ver.outputs.version }}
 
       - name: Upload NuGet artifact
         uses: actions/upload-artifact@v7
