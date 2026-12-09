@@ -17,8 +17,7 @@ Prerequisites: SDK 11.0.100 (`global.json`, rollForward `latestMinor`). The test
 CI job `build` in `ci.yml`:
 
 ```bash
-dotnet tool restore
-VERSION=$(dotnet dotnet-gitversion /output json /showvariable SemVer)
+VERSION="$(jq -r '."."' .release-please-manifest.json)-ci.1"
 dotnet restore
 dotnet build --no-restore -c Release -p:Version=$VERSION
 dotnet test --no-build -c Release --verbosity normal --logger "trx;LogFilePrefix=test-results" --collect "XPlat Code Coverage" --settings coverage.runsettings --results-directory TestResults
