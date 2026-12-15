@@ -16,7 +16,7 @@ This repository is part of a .NET product line. Read the [product-line standards
 
 ## Build and test
 
-Prerequisites: SDK 11.0.100 (`global.json`, rollForward `latestMinor`). The test project targets `net9.0` and `net11.0`, so both the .NET 9 and the .NET 11 runtimes must be installed.
+Prerequisites: SDK 11.0.100 (`global.json`, rollForward `latestMinor`). The test project targets `net10.0` and `net11.0`, so both the .NET 10 and the .NET 11 runtimes must be installed. Rules that depend on the consumer's target framework set it in the test itself, so tests for `net9.0` and older consumers do not need those runtimes.
 
 CI job `build` in `ci.yml`:
 
